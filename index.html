@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Login / Signup Page</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    body {
+      background: #f0f2f5;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      height: 100vh;
+    }
+
+    .container {
+      background: #fff;
+      padding: 2rem;
+      border-radius: 12px;
+      box-shadow: 0 8px 16px rgba(0, 0, 0, 0.1);
+      width: 100%;
+      max-width: 400px;
+    }
+
+    h2 {
+      text-align: center;
+      margin-bottom: 1.5rem;
+      color: #333;
+    }
+
+    .form-group {
+      margin-bottom: 1.2rem;
+    }
+
+    .form-group label {
+      display: block;
+      margin-bottom: 0.5rem;
+      font-weight: 600;
+    }
+
+    .form-group input {
+      width: 100%;
+      padding: 0.75rem;
+      border: 1px solid #ccc;
+      border-radius: 8px;
+      transition: border-color 0.3s;
+    }
+
+    .form-group input:focus {
+      border-color: #007bff;
+      outline: none;
+    }
+
+    .btn {
+      width: 100%;
+      padding: 0.75rem;
+      background: #007bff;
+      border: none;
+      border-radius: 8px;
+      color: white;
+      font-size: 1rem;
+      cursor: pointer;
+      transition: background 0.3s;
+    }
+
+    .btn:hover {
+      background: #0056b3;
+    }
+
+    .toggle-link {
+      margin-top: 1rem;
+      text-align: center;
+      font-size: 0.95rem;
+    }
+
+    .toggle-link a {
+      color: #007bff;
+      text-decoration: none;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .toggle-link a:hover {
+      text-decoration: underline;
+    }
+
+    .message {
+      margin-top: 1rem;
+      text-align: center;
+      font-size: 0.9rem;
+      color: red;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="container" id="auth-container">
+    <h2 id="form-title">Sign Up</h2>
+    <form id="auth-form">
+      <div class="form-group">
+        <label for="username">Username</label>
+        <input type="text" id="username" placeholder="Enter username" required />
+      </div>
+
+      <div class="form-group">
+        <label for="password">Password</label>
+        <input type="password" id="password" placeholder="Enter password" required />
+      </div>
+
+      <button type="submit" class="btn" id="submit-btn">Create Account</button>
+    </form>
+
+    <div class="toggle-link">
+      <span id="toggle-text">Already have an account? <a id="toggle-link">Sign In</a></span>
+    </div>
+
+    <div class="message" id="message"></div>
+  </div>
+
+  <script>
+    const formTitle = document.getElementById("form-title");
+    const submitBtn = document.getElementById("submit-btn");
+    const toggleLink = document.getElementById("toggle-link");
+    const toggleText = document.getElementById("toggle-text");
+    const authForm = document.getElementById("auth-form");
+    const messageBox = document.getElementById("message");
+
+    let isLoginMode = false;
+
+    toggleLink.addEventListener("click", () => {
+      isLoginMode = !isLoginMode;
+      updateFormMode();
+    });
+
+    function updateFormMode() {
+      if (isLoginMode) {
+        formTitle.textContent = "Sign In";
+        submitBtn.textContent = "Sign In";
+        toggleText.innerHTML = `Don't have an account? <a id="toggle-link">Sign Up</a>`;
+        messageBox.textContent = "";
+      } else {
+        formTitle.textContent = "Sign Up";
+        submitBtn.textContent = "Create Account";
+        toggleText.innerHTML = `Already have an account? <a id="toggle-link">Sign In</a>`;
+        messageBox.textContent = "";
+      }
+
+      // Re-attach toggle click listener (because innerHTML removed it)
+      document.getElementById("toggle-link").addEventListener("click", () => {
+        isLoginMode = !isLoginMode;
+        updateFormMode();
+      });
+    }
+
+    authForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const username = document.getElementById("username").value.trim();
+      const password = document.getElementById("password").value.trim();
+
+      if (!username || !password) {
+        showMessage("Both fields are required.");
+        return;
+      }
+
+      if (isLoginMode) {
+        // Sign In
+        const savedUsername = localStorage.getItem("auth_username");
+        const savedPassword = localStorage.getItem("auth_password");
+
+        if (username === savedUsername && password === savedPassword) {
+          showMessage("Sign in successful! Redirecting...", "green");
+          setTimeout(() => {
+            window.location.href = "https://www.amazon.in/?&tag=googhydrabk1-21&ref=pd_sl_5szpgfto9i_e&adgrpid=155259813593&hvpone=&hvptwo=&hvadid=674893540034&hvpos=&hvnetw=g&hvrand=18288047533791041413&hvqmt=e&hvdev=c&hvdvcmdl=&hvlocint=&hvlocphy=9301649&hvtargid=kwd-64107830&hydadcr=14452_2316413&gad_source=1"; // Replace with your URL
+          }, 1500);
+        } else {
+          showMessage("Incorrect username or password.");
+        }
+      } else {
+        // Sign Up
+        localStorage.setItem("auth_username", username);
+        localStorage.setItem("auth_password", password);
+        showMessage("Account created! You can now sign in.", "green");
+        isLoginMode = true;
+        updateFormMode();
+      }
+    });
+
+    function showMessage(msg, color = "red") {
+      messageBox.style.color = color;
+      messageBox.textContent = msg;
+    }
+  </script>
+</body>
+</html>
